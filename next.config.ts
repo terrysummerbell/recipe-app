@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
     // otherwise makes Next.js infer the wrong workspace root.
     root: path.join(__dirname),
   },
+  experimental: {
+    // Recipe image uploads are sent as base64 to the extract Server Action.
+    serverActions: {
+      bodySizeLimit: "8mb",
+    },
+  },
 };
 
 export default nextConfig;

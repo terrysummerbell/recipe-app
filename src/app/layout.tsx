@@ -31,12 +31,12 @@ export default function RootLayout({
       lang="en"
       className={`${poppins.variable} ${poppins.className} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#fefefe]">
         <ClerkProvider appearance={{ theme: shadcn }}>
-          <header className="flex items-center justify-end gap-3 border-b border-border px-6 py-3">
+          <header className="flex items-center justify-end gap-3 border-b border-black/5 bg-[#fefefe] px-6 py-3">
             <Show when="signed-out">
-              <SignInButton />
-              <SignUpButton />
+              <SignInButton mode="modal" />
+              <SignUpButton mode="modal" />
             </Show>
             <Show when="signed-in">
               <UserButton />
