@@ -1,0 +1,34 @@
+---
+description: Require Drizzle schema and queries for all database access (security)
+alwaysApply: true
+---
+
+# Database access via Drizzle only
+
+All database reads and writes **must** go through Drizzle ORM using tables and types from `src/db/schema.ts`. This is a security boundary: never bypass the schema with ad-hoc SQL or another client.
+
+## Required
+
+- Import table definitions from `src/db/schema` (e.g. `recipes`, `tags`, `recipeTags`)
+- Use the shared Drizzle `db` client and query builder (`select`, `insert`, `update`, `delete`, `eq`, etc.)
+- Prefer inferred types (`Recipe`, `NewRecipe`, etc.) from the schema over hand-rolled row types
+
+## Forbidden
+
+- Raw SQL strings (`sql\`...\`` with user input, `db.execute` with concatenated queries, `neon\`...\`` for app data access)
+- Direct Neon/Postgres drivers for application queries outside Drizzle
+- Hardcoded table/column names that duplicate or skip the schema
+- New tables or columns defined only in migrations without updating `src/db/schema.ts`
+
+```typescript
+// ❌ BAD — bypasses schema / invites injection
+await sql`SELECT * FROM recipes WHERE clerk_user_id = ${userId}`;
+
+// ✅ GOOD — typed query through schema
+import { eq } from "drizzle-orm";
+import { recipes } from "@/db/schema";
+
+await db.select().from(recipes).where(eq(recipes.clerkUserId, userId));
+```
+
+When adding schema changes, update `src/db/schema.ts` first, then generate migrations with Drizzle Kit.

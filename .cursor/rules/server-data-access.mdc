@@ -1,0 +1,49 @@
+---
+description: Server Components for reads; Server Actions + Zod for mutations
+alwaysApply: true
+---
+
+# Server data access and validation
+
+## Required
+
+- **Reads**: Fetch data only in Server Components (or server-only modules they call). Do not load app data in Client Components via `fetch` to internal APIs or direct DB access.
+- **Writes**: All inserts, updates, and deletes go through Server Actions (`"use server"`). Do not mutate the database from Client Components, Route Handlers, or ad-hoc API routes unless explicitly required for non-form flows (webhooks, etc.).
+- **Validation**: Validate all external/untrusted input with **Zod**. Every Server Action argument must be parsed with a Zod schema before use.
+- **Action inputs**: Server Action parameters must be typed TypeScript objects (or primitives). Infer types from Zod with `z.infer<typeof schema>`. **Never** type an action argument as `FormData`.
+
+```typescript
+// ❌ BAD — Client Component fetch; FormData; no Zod
+"use client";
+await fetch("/api/recipes", { method: "POST", body: formData });
+
+export async function createRecipe(formData: FormData) {
+  await db.insert(recipes).values({ title: formData.get("title") as string });
+}
+
+// ✅ GOOD — Server Component read; Server Action + Zod-typed input
+// app/recipes/page.tsx (Server Component)
+const rows = await db.select().from(recipes).where(eq(recipes.clerkUserId, userId));
+
+// actions/recipes.ts
+"use server";
+import { z } from "zod";
+
+const createRecipeSchema = z.object({
+  title: z.string().min(1),
+  instructions: z.string().min(1),
+});
+type CreateRecipeInput = z.infer<typeof createRecipeSchema>;
+
+export async function createRecipe(input: CreateRecipeInput) {
+  const data = createRecipeSchema.parse(input);
+  await db.insert(recipes).values({ ...data, clerkUserId: userId });
+}
+```
+
+## Forbidden
+
+- Database reads from Client Components
+- Inserts/updates/deletes outside Server Actions (except true external webhooks/callbacks)
+- Trusting action input without `schema.parse` / `safeParse`
+- `FormData` as a Server Action parameter type (parse the client into a typed object first, then validate with Zod)

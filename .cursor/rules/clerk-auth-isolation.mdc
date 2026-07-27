@@ -1,0 +1,43 @@
+---
+description: Clerk auth only; users may access solely their own data (security)
+alwaysApply: true
+---
+
+# Clerk auth and data isolation
+
+All authentication and identity come from **Clerk**. Every data read/write must be scoped to the signed-in user so they cannot access anyone else's records.
+
+## Required
+
+- Resolve the current user with Clerk server APIs (`auth()`, `currentUser()` from `@clerk/nextjs/server`) before any protected data access
+- Reject unauthenticated requests early (redirect or `401`/`403`); never fall through to queries
+- Scope every query/mutation with the Clerk user id (`clerkUserId` / `clerk_user_id`) from the session — not from client-supplied body, query, or path params alone
+- On create, set `clerkUserId` from the authenticated session
+- On update/delete/read-by-id, filter by **both** resource id **and** `clerkUserId` (or verify ownership before mutating)
+- For join tables without `clerkUserId` (e.g. `recipeTags`), enforce ownership via the parent rows (`recipes` / `tags`)
+
+```typescript
+// ❌ BAD — trusts client user id / no ownership check
+const { userId } = await req.json();
+await db.select().from(recipes).where(eq(recipes.id, recipeId));
+
+// ✅ GOOD — identity from Clerk; always scoped to owner
+import { auth } from "@clerk/nextjs/server";
+import { and, eq } from "drizzle-orm";
+import { recipes } from "@/db/schema";
+
+const { userId } = await auth();
+if (!userId) throw new Error("Unauthorized");
+
+await db
+  .select()
+  .from(recipes)
+  .where(and(eq(recipes.id, recipeId), eq(recipes.clerkUserId, userId)));
+```
+
+## Forbidden
+
+- Custom auth, session stores, or password flows that bypass Clerk
+- Using a client-provided user id as the source of truth for ownership
+- Listing or mutating rows without a `clerkUserId` (or equivalent ownership) filter
+- Returning another user's data when a row is missing for the current user (prefer not-found over leaking existence if that would disclose others' ids)
