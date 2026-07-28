@@ -14,7 +14,7 @@ export default async function NewRecipePage() {
     .orderBy(asc(tags.name));
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#fefefe]">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <main className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-6 py-10 sm:py-14">
         <UploadRecipeForm availableTags={availableTags} />
       </main>

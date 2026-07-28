@@ -7,13 +7,19 @@ import {
 } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Poppins, Racing_Sans_One } from "next/font/google";
 import "./globals.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const racingSansOne = Racing_Sans_One({
+  variable: "--font-racing-sans-one",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -29,11 +35,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${poppins.className} h-full antialiased`}
+      className={`${poppins.variable} ${racingSansOne.variable} ${poppins.className} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#fefefe]">
+      <body className="min-h-full flex flex-col bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 bg-fixed">
         <ClerkProvider appearance={{ theme: shadcn }}>
-          <header className="flex items-center justify-end gap-3 border-b border-black/5 bg-[#fefefe] px-6 py-3">
+          <header className="flex items-center justify-end gap-3 border-b border-white/10 bg-white/5 px-6 py-3 backdrop-blur-md">
             <Show when="signed-out">
               <SignInButton mode="modal" />
               <SignUpButton mode="modal" />

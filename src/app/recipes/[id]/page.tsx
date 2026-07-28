@@ -55,21 +55,21 @@ export default async function RecipeDetailPage({
     .join(" · ");
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#fefefe]">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 py-10 sm:py-14">
-        <div className="flex flex-col gap-6 animate-[fade-in_0.6s_ease-out_both]">
+        <div className="flex flex-col gap-6 rounded-3xl border border-white/60 bg-white/90 p-6 shadow-xl shadow-black/10 backdrop-blur-xl animate-[fade-in_0.6s_ease-out_both] sm:p-8">
           <div className="space-y-2">
             <Link
               href="/recipes"
-              className="text-sm font-medium text-[oklch(0.45_0.04_145)] transition-colors hover:text-[oklch(0.32_0.05_145)]"
+              className="text-sm font-medium text-[oklch(0.45_0.04_305)] transition-colors hover:text-[oklch(0.32_0.05_305)]"
             >
               ← Your recipes
             </Link>
-            <h1 className="text-3xl font-semibold tracking-tight text-[oklch(0.28_0.04_145)] sm:text-4xl">
+            <h1 className="font-[family-name:var(--font-racing-sans-one)] text-3xl font-semibold tracking-tight text-[oklch(0.28_0.04_305)] sm:text-4xl">
               {title}
             </h1>
             {source ? (
-              <p className="text-sm text-[oklch(0.42_0.03_145)]">{source}</p>
+              <p className="text-sm text-[oklch(0.42_0.03_305)]">{source}</p>
             ) : null}
           </div>
 
@@ -79,20 +79,20 @@ export default async function RecipeDetailPage({
             availableTags={availableTags}
           />
 
-          <pre className="max-h-[min(70vh,40rem)] overflow-auto whitespace-pre-wrap rounded-md border border-[oklch(0.32_0.05_145)/15] bg-white/80 p-4 text-left text-sm leading-relaxed text-[oklch(0.28_0.03_145)]">
+          <pre className="max-h-[min(70vh,40rem)] overflow-auto whitespace-pre-wrap rounded-md border border-[oklch(0.32_0.05_305)/15] bg-white/80 p-4 text-left text-sm leading-relaxed text-[oklch(0.28_0.03_305)]">
             {recipe.content}
           </pre>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/recipes/new"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_145)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_145)]"
+              className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)]"
             >
               Upload another
             </Link>
             <Link
               href="/recipes"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_145)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_145)] transition-colors hover:bg-white"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_305)] transition-colors hover:bg-white"
             >
               Back to list
             </Link>

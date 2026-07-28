@@ -4,6 +4,7 @@ import { startTransition, useId, useRef, useState } from "react";
 import Link from "next/link";
 import heic2any from "heic2any";
 import {
+  createRecipeFromText,
   extractRecipeFromImage,
   type ExtractRecipeFromImageResult,
 } from "@/actions/recipes";
@@ -140,18 +141,27 @@ type UploadRecipeFormProps = {
   availableTags: RecipeTag[];
 };
 
+type InputMode = "image" | "text";
+
+type SavedRecipe = Extract<
+  ExtractRecipeFromImageResult,
+  { ok: true }
+>["recipe"];
+
 export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
   const inputId = useId();
   const titleId = useId();
+  const contentId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<InputMode>("image");
   const [prepared, setPrepared] = useState<PreparedImage | null>(null);
   const [title, setTitle] = useState("");
+  const [pastedText, setPastedText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
-  const [result, setResult] = useState<
-    Extract<ExtractRecipeFromImageResult, { ok: true }>["recipe"] | null
-  >(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [result, setResult] = useState<SavedRecipe | null>(null);
 
   function resetPreview() {
     if (prepared?.previewUrl) URL.revokeObjectURL(prepared.previewUrl);
@@ -221,26 +231,65 @@ export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
     });
   }
 
+  function handleSaveText() {
+    const trimmedContent = pastedText.trim();
+    if (!trimmedContent) {
+      setError("Paste your recipe text before saving.");
+      return;
+    }
+
+    setError(null);
+    setIsSaving(true);
+
+    startTransition(async () => {
+      try {
+        const trimmedTitle = title.trim();
+        const response = await createRecipeFromText({
+          content: trimmedContent,
+          ...(trimmedTitle ? { title: trimmedTitle } : {}),
+        });
+
+        if (!response.ok) {
+          setError(response.error);
+          return;
+        }
+
+        setResult(response.recipe);
+      } catch {
+        setError("Something went wrong while saving the recipe.");
+      } finally {
+        setIsSaving(false);
+      }
+    });
+  }
+
+  function handleModeChange(nextMode: InputMode) {
+    if (nextMode === mode) return;
+    setError(null);
+    setMode(nextMode);
+  }
+
   function handleReset() {
     setError(null);
     setResult(null);
     setTitle("");
+    setPastedText("");
     resetPreview();
     if (inputRef.current) inputRef.current.value = "";
   }
 
   if (result) {
     return (
-      <div className="flex w-full max-w-2xl flex-col gap-6 animate-[fade-in_0.6s_ease-out_both]">
+      <div className="flex w-full max-w-2xl flex-col gap-6 rounded-3xl border border-white/60 bg-white/90 p-6 shadow-xl shadow-black/10 backdrop-blur-xl animate-[fade-in_0.6s_ease-out_both] sm:p-8">
         <div className="space-y-2 text-left">
-          <p className="text-sm font-medium uppercase tracking-wide text-[oklch(0.45_0.04_145)]">
+          <p className="text-sm font-medium uppercase tracking-wide text-[oklch(0.45_0.04_305)]">
             Text version
           </p>
-          <h2 className="text-2xl font-semibold text-[oklch(0.28_0.04_145)]">
+          <h2 className="text-2xl font-semibold text-[oklch(0.28_0.04_305)]">
             {result.title ?? "Untitled recipe"}
           </h2>
           {(result.bookTitle || result.bookAuthor) && (
-            <p className="text-sm text-[oklch(0.42_0.03_145)]">
+            <p className="text-sm text-[oklch(0.42_0.03_305)]">
               {[result.bookTitle, result.bookAuthor].filter(Boolean).join(" · ")}
             </p>
           )}
@@ -252,23 +301,23 @@ export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
           availableTags={availableTags}
         />
 
-        <pre className="max-h-[min(60vh,32rem)] overflow-auto whitespace-pre-wrap rounded-md border border-[oklch(0.32_0.05_145)/15] bg-white/80 p-4 text-left text-sm leading-relaxed text-[oklch(0.28_0.03_145)]">
+        <pre className="max-h-[min(60vh,32rem)] overflow-auto whitespace-pre-wrap rounded-md border border-[oklch(0.32_0.05_305)/15] bg-white/80 p-4 text-left text-sm leading-relaxed text-[oklch(0.28_0.03_305)]">
           {result.content}
         </pre>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
             href="/recipes"
-            className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_145)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_145)]"
+            className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)]"
           >
             View recipes
           </Link>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_145)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_145)] transition-colors hover:bg-white"
+            className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_305)] transition-colors hover:bg-white"
           >
-            Upload another
+            Add another
           </button>
         </div>
       </div>
@@ -276,25 +325,58 @@ export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
   }
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-6 animate-[fade-in_0.6s_ease-out_both]">
+    <div className="flex w-full max-w-xl flex-col gap-6 rounded-3xl border border-white/60 bg-white/90 p-6 shadow-xl shadow-black/10 backdrop-blur-xl animate-[fade-in_0.6s_ease-out_both] sm:p-8">
       <div className="space-y-2 text-center sm:text-left">
-        <h1 className="text-3xl font-semibold tracking-tight text-[oklch(0.28_0.04_145)] sm:text-4xl">
-          Upload New Recipe
+        <h1 className="font-[family-name:var(--font-racing-sans-one)] text-3xl font-semibold tracking-tight text-[oklch(0.28_0.04_305)] sm:text-4xl">
+          Add New Recipe
         </h1>
-        <p className="text-base text-[oklch(0.42_0.03_145)]">
-          Choose a photo of a recipe page or screenshot. We’ll read the text and
-          save a text version for you.
+        <p className="text-base text-[oklch(0.42_0.03_305)]">
+          Upload a photo of a recipe page or paste the text directly. We’ll save
+          a text version for you.
         </p>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Recipe input method"
+        className="flex rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/50 p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "image"}
+          onClick={() => handleModeChange("image")}
+          className={`flex-1 rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
+            mode === "image"
+              ? "bg-white text-[oklch(0.28_0.04_305)] shadow-sm"
+              : "text-[oklch(0.45_0.03_305)] hover:text-[oklch(0.32_0.05_305)]"
+          }`}
+        >
+          Upload image
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "text"}
+          onClick={() => handleModeChange("text")}
+          className={`flex-1 rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
+            mode === "text"
+              ? "bg-white text-[oklch(0.28_0.04_305)] shadow-sm"
+              : "text-[oklch(0.45_0.03_305)] hover:text-[oklch(0.32_0.05_305)]"
+          }`}
+        >
+          Paste text
+        </button>
       </div>
 
       <div className="flex flex-col gap-4">
         <div className="space-y-2 text-left">
           <label
             htmlFor={titleId}
-            className="block text-sm font-medium text-[oklch(0.32_0.05_145)]"
+            className="block text-sm font-medium text-[oklch(0.32_0.05_305)]"
           >
             Title{" "}
-            <span className="font-normal text-[oklch(0.5_0.02_145)]">
+            <span className="font-normal text-[oklch(0.5_0.02_305)]">
               (optional)
             </span>
           </label>
@@ -304,45 +386,75 @@ export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={500}
-            placeholder="Leave blank to use the title from the image"
-            className="h-11 w-full rounded-md border border-[oklch(0.32_0.05_145)/20] bg-white/80 px-3 text-sm text-[oklch(0.28_0.04_145)] placeholder:text-[oklch(0.55_0.02_145)] outline-none transition-colors focus:border-[oklch(0.32_0.05_145)/45]"
+            placeholder={
+              mode === "image"
+                ? "Leave blank to use the title from the image"
+                : "Leave blank if the title is in the pasted text"
+            }
+            className="h-11 w-full rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/80 px-3 text-sm text-[oklch(0.28_0.04_305)] placeholder:text-[oklch(0.55_0.02_305)] outline-none transition-colors focus:border-[oklch(0.32_0.05_305)/45]"
           />
         </div>
 
-        <label
-          htmlFor={inputId}
-          className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-md border border-dashed border-[oklch(0.32_0.05_145)/30] bg-white/60 px-6 py-10 text-center transition-colors hover:border-[oklch(0.32_0.05_145)/50] hover:bg-white/80"
-        >
-          <span className="text-sm font-medium text-[oklch(0.32_0.05_145)]">
-            {prepared ? "Choose a different image" : "Select JPG, PNG, or HEIC"}
-          </span>
-          <span className="text-xs text-[oklch(0.5_0.02_145)]">
-            Up to 12MB · phone photos and screenshots work best
-          </span>
-          <input
-            ref={inputRef}
-            id={inputId}
-            type="file"
-            accept={ACCEPT_ATTR}
-            className="sr-only"
-            onChange={(event) => void handleFileChange(event.target.files)}
-          />
-        </label>
+        <div className="min-h-[22rem]">
+          {mode === "image" ? (
+            <>
+              <label
+                htmlFor={inputId}
+                className="flex min-h-[22rem] cursor-pointer flex-col items-center justify-center gap-3 rounded-md border border-dashed border-[oklch(0.32_0.05_305)/30] bg-white/60 px-6 py-10 text-center transition-colors hover:border-[oklch(0.32_0.05_305)/50] hover:bg-white/80"
+              >
+              <span className="text-sm font-medium text-[oklch(0.32_0.05_305)]">
+                {prepared ? "Choose a different image" : "Select JPG, PNG, or HEIC"}
+              </span>
+              <span className="text-xs text-[oklch(0.5_0.02_305)]">
+                Up to 12MB · phone photos and screenshots work best
+              </span>
+              <input
+                ref={inputRef}
+                id={inputId}
+                type="file"
+                accept={ACCEPT_ATTR}
+                className="sr-only"
+                onChange={(event) => void handleFileChange(event.target.files)}
+              />
+            </label>
 
-        {isPreparing && (
-          <p className="text-sm text-[oklch(0.42_0.03_145)]">Preparing image…</p>
-        )}
+            {isPreparing && (
+              <p className="text-sm text-[oklch(0.42_0.03_305)]">Preparing image…</p>
+            )}
 
-        {prepared && (
-          <div className="overflow-hidden rounded-md border border-[oklch(0.32_0.05_145)/15] bg-white/70">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={prepared.previewUrl}
-              alt="Selected recipe"
-              className="mx-auto max-h-72 w-full object-contain"
+            {prepared && (
+              <div className="overflow-hidden rounded-md border border-[oklch(0.32_0.05_305)/15] bg-white/70">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={prepared.previewUrl}
+                  alt="Selected recipe"
+                  className="mx-auto max-h-72 w-full object-contain"
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex h-[22rem] flex-col space-y-2 text-left">
+            <label
+              htmlFor={contentId}
+              className="block shrink-0 text-sm font-medium text-[oklch(0.32_0.05_305)]"
+            >
+              Recipe text
+            </label>
+            <textarea
+              id={contentId}
+              value={pastedText}
+              onChange={(event) => setPastedText(event.target.value)}
+              maxLength={50_000}
+              placeholder="Paste ingredients, instructions, and any notes here…"
+              className="min-h-0 flex-1 resize-none overflow-y-auto rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/80 px-3 py-3 text-sm leading-relaxed text-[oklch(0.28_0.04_305)] placeholder:text-[oklch(0.55_0.02_305)] outline-none transition-colors focus:border-[oklch(0.32_0.05_305)/45]"
             />
+            <p className="shrink-0 text-xs text-[oklch(0.5_0.02_305)]">
+              {pastedText.length.toLocaleString()} / 50,000 characters
+            </p>
           </div>
         )}
+        </div>
 
         {error && (
           <p
@@ -354,17 +466,28 @@ export function UploadRecipeForm({ availableTags }: UploadRecipeFormProps) {
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button
-            type="button"
-            disabled={!prepared || isPreparing || isExtracting}
-            onClick={handleExtract}
-            className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_145)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_145)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isExtracting ? "Reading text…" : "Extract text"}
-          </button>
+          {mode === "image" ? (
+            <button
+              type="button"
+              disabled={!prepared || isPreparing || isExtracting}
+              onClick={handleExtract}
+              className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isExtracting ? "Reading text…" : "Extract text"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!pastedText.trim() || isSaving}
+              onClick={handleSaveText}
+              className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSaving ? "Saving…" : "Save recipe"}
+            </button>
+          )}
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_145)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_145)] transition-colors hover:bg-white"
+            className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_305)] transition-colors hover:bg-white"
           >
             Cancel
           </Link>

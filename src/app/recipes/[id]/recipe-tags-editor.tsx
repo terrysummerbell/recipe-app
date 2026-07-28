@@ -96,9 +96,9 @@ export function RecipeTagsEditor({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <p className="text-sm font-medium text-[oklch(0.32_0.05_145)]">Tags</p>
+        <p className="text-sm font-medium text-[oklch(0.32_0.05_305)]">Tags</p>
         {tags.length === 0 ? (
-          <p className="text-sm text-[oklch(0.5_0.02_145)]">
+          <p className="text-sm text-[oklch(0.5_0.02_305)]">
             No tags yet — add one below.
           </p>
         ) : (
@@ -147,7 +147,7 @@ export function RecipeTagsEditor({
           placeholder="e.g. dinner, vegan, quick"
           list={`${inputId}-suggestions`}
           disabled={pending}
-          className="h-11 w-full rounded-md border border-[oklch(0.32_0.05_145)/20] bg-white/80 px-3 text-sm text-[oklch(0.28_0.04_145)] placeholder:text-[oklch(0.55_0.02_145)] outline-none transition-colors focus:border-[oklch(0.32_0.05_145)/45] disabled:opacity-50 sm:flex-1"
+          className="h-11 w-full rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/80 px-3 text-sm text-[oklch(0.28_0.04_305)] placeholder:text-[oklch(0.55_0.02_305)] outline-none transition-colors focus:border-[oklch(0.32_0.05_305)/45] disabled:opacity-50 sm:flex-1"
         />
         <datalist id={`${inputId}-suggestions`}>
           {suggestions.map((tag) => (
@@ -157,7 +157,7 @@ export function RecipeTagsEditor({
         <button
           type="submit"
           disabled={pending || !name.trim()}
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-[oklch(0.32_0.05_145)] px-5 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_145)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-5 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {pending ? "Saving…" : "Add tag"}
         </button>
@@ -176,7 +176,7 @@ export function RecipeTagsEditor({
                   onClick={() => handleAdd(tag.name)}
                 />
               }
-              className="h-auto border-dashed border-[oklch(0.32_0.05_145)/25] px-2.5 py-1 text-[oklch(0.42_0.03_145)] hover:border-[oklch(0.32_0.05_145)/45] hover:bg-[oklch(0.94_0.035_145)] hover:text-[oklch(0.32_0.05_145)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-auto border-dashed border-[oklch(0.32_0.05_305)/25] px-2.5 py-1 text-[oklch(0.42_0.03_305)] hover:border-[oklch(0.32_0.05_305)/45] hover:bg-[oklch(0.94_0.035_305)] hover:text-[oklch(0.32_0.05_305)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               + {tag.name}
             </Badge>
