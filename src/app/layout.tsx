@@ -1,10 +1,4 @@
-import {
-  ClerkProvider,
-  Show,
-  SignInButton,
-  SignUpButton,
-  UserButton,
-} from "@clerk/nextjs";
+import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { Poppins, Racing_Sans_One } from "next/font/google";
@@ -39,29 +33,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 bg-fixed">
         <ClerkProvider appearance={{ theme: shadcn }}>
-          <header className="flex items-center justify-end gap-3 border-b border-white/10 bg-white/5 px-6 py-3 backdrop-blur-md">
-            <Show when="signed-out">
-              <SignInButton mode="modal">
-                <button
-                  type="button"
-                  className="text-sm font-medium text-white transition-opacity hover:opacity-80"
-                >
-                  Sign in
-                </button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button
-                  type="button"
-                  className="text-sm font-medium text-white transition-opacity hover:opacity-80"
-                >
-                  Sign up
-                </button>
-              </SignUpButton>
-            </Show>
-            <Show when="signed-in">
+          <Show when="signed-in">
+            <header className="flex items-center justify-end gap-3 border-b border-white/10 bg-white/5 px-6 py-3 backdrop-blur-md">
               <UserButton />
-            </Show>
-          </header>
+            </header>
+          </Show>
           {children}
         </ClerkProvider>
       </body>
