@@ -23,7 +23,7 @@ export default function Home() {
 
       <main className="relative z-10 flex flex-1 flex-col items-center justify-between px-6 py-10 text-center sm:py-14">
         <h1 className="font-[family-name:var(--font-racing-sans-one)] text-5xl tracking-tight text-white drop-shadow-sm sm:text-6xl">
-          GRUBBEE
+          FOODIE
         </h1>
 
         <Show when="signed-out">
