@@ -12,11 +12,14 @@ export function RecipeSearch({ initialQuery }: RecipeSearchProps) {
   const router = useRouter();
   const inputId = useId();
   const [query, setQuery] = useState(initialQuery);
+  const [prevInitialQuery, setPrevInitialQuery] = useState(initialQuery);
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
+  // Keep the input in sync when the URL query changes (e.g. back/forward).
+  if (initialQuery !== prevInitialQuery) {
+    setPrevInitialQuery(initialQuery);
     setQuery(initialQuery);
-  }, [initialQuery]);
+  }
 
   useEffect(() => {
     const trimmed = query.trim();
