@@ -41,8 +41,22 @@ export default function RootLayout({
         <ClerkProvider appearance={{ theme: shadcn }}>
           <header className="flex items-center justify-end gap-3 border-b border-white/10 bg-white/5 px-6 py-3 backdrop-blur-md">
             <Show when="signed-out">
-              <SignInButton mode="modal" />
-              <SignUpButton mode="modal" />
+              <SignInButton mode="modal">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-white transition-opacity hover:opacity-80"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-white transition-opacity hover:opacity-80"
+                >
+                  Sign up
+                </button>
+              </SignUpButton>
             </Show>
             <Show when="signed-in">
               <UserButton />
