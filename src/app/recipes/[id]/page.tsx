@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { recipeTags, recipes, tags } from "@/db/schema";
 import { RecipeTagsEditor } from "./recipe-tags-editor";
+import { RecipeTitleEditor } from "./recipe-title-editor";
 
 type RecipeDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -49,7 +50,6 @@ export default async function RecipeDetailPage({
       .orderBy(asc(tags.name)),
   ]);
 
-  const title = recipe.title?.trim() || "Untitled recipe";
   const source = [recipe.bookTitle, recipe.bookAuthor]
     .filter(Boolean)
     .join(" · ");
@@ -65,9 +65,10 @@ export default async function RecipeDetailPage({
             >
               ← Your recipes
             </Link>
-            <h1 className="font-[family-name:var(--font-racing-sans-one)] text-3xl font-semibold tracking-tight text-[oklch(0.28_0.04_305)] sm:text-4xl">
-              {title}
-            </h1>
+            <RecipeTitleEditor
+              recipeId={recipe.id}
+              initialTitle={recipe.title}
+            />
             {source ? (
               <p className="text-sm text-[oklch(0.42_0.03_305)]">{source}</p>
             ) : null}
