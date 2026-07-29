@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { recipeTags, recipes, tags } from "@/db/schema";
+import { DeleteRecipeButton } from "./delete-recipe-button";
 import { RecipeTagsEditor } from "./recipe-tags-editor";
 import { RecipeTitleEditor } from "./recipe-title-editor";
 
@@ -84,19 +85,25 @@ export default async function RecipeDetailPage({
             {recipe.content}
           </pre>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="/recipes/new"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)]"
-            >
-              Upload another
-            </Link>
-            <Link
-              href="/recipes"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_305)] transition-colors hover:bg-white"
-            >
-              Back to list
-            </Link>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/recipes/new"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-[oklch(0.32_0.05_305)] px-6 text-sm font-medium text-white transition-colors hover:bg-[oklch(0.28_0.05_305)]"
+              >
+                Upload another
+              </Link>
+              <Link
+                href="/recipes"
+                className="inline-flex h-11 items-center justify-center rounded-md border border-[oklch(0.32_0.05_305)/20] bg-white/70 px-6 text-sm font-medium text-[oklch(0.32_0.05_305)] transition-colors hover:bg-white"
+              >
+                Back to list
+              </Link>
+            </div>
+            <DeleteRecipeButton
+              recipeId={recipe.id}
+              recipeTitle={recipe.title}
+            />
           </div>
         </div>
       </main>

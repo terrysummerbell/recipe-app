@@ -153,6 +153,53 @@ export async function updateRecipeTitle(
   }
 }
 
+const deleteRecipeSchema = z.object({
+  recipeId: z.string().uuid(),
+});
+
+export type DeleteRecipeInput = z.infer<typeof deleteRecipeSchema>;
+
+export type DeleteRecipeResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+export async function deleteRecipe(
+  input: DeleteRecipeInput,
+): Promise<DeleteRecipeResult> {
+  const { userId } = await auth();
+  if (!userId) {
+    return { ok: false, error: "You must be signed in to delete a recipe." };
+  }
+
+  const parsed = deleteRecipeSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid recipe." };
+  }
+
+  const { recipeId } = parsed.data;
+
+  try {
+    const [recipe] = await db
+      .delete(recipes)
+      .where(and(eq(recipes.id, recipeId), eq(recipes.clerkUserId, userId)))
+      .returning({ id: recipes.id });
+
+    if (!recipe) {
+      return { ok: false, error: "Recipe not found." };
+    }
+
+    revalidatePath("/recipes");
+    revalidatePath("/");
+
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error: "Something went wrong while deleting the recipe.",
+    };
+  }
+}
+
 export async function extractRecipeFromImage(
   input: ExtractRecipeFromImageInput,
 ): Promise<ExtractRecipeFromImageResult> {
